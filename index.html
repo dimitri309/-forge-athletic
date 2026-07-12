@@ -1,1387 +1,677 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FORGE Athletic — Train Without Limits</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700;1,900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <style>
-    /* =====================================================
-       TOKENS & RESET
-    ===================================================== */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --black:    #0a0a0a;
-      --dark:     #111111;
-      --darker:   #0d0d0d;
-      --surface:  #161616;
-      --border:   #222222;
-      --muted:    #555555;
-      --text:     #e8e8e8;
-      --text-dim: #888888;
-      --lime:     #c8f135;
-      --lime-dim: #a8cc2a;
-      --lime-glow:rgba(200,241,53,.18);
-      --serif:    'Barlow Condensed', Impact, sans-serif;
-      --sans:     'Inter', system-ui, sans-serif;
-      --nav-h:    64px;
-      --split:    50%;
-    }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      background: var(--black);
-      color: var(--text);
-      font-family: var(--sans);
-      font-size: 16px;
-      line-height: 1.6;
-      overflow-x: hidden;
-    }
-
-    img { display: block; max-width: 100%; }
-    a   { color: inherit; text-decoration: none; }
-    button { font-family: inherit; }
-
-    /* =====================================================
-       SCROLL PROGRESS BAR
-    ===================================================== */
-    #progress-bar {
-      position: fixed;
-      top: 0; left: 0;
-      width: 0%;
-      height: 3px;
-      background: var(--lime);
-      z-index: 2000;
-      pointer-events: none;
-      box-shadow: 0 0 12px rgba(200,241,53,.6);
-      transition: width .05s linear;
-    }
-
-    /* =====================================================
-       NAV
-    ===================================================== */
-    #nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      height: var(--nav-h);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 2.5rem;
-      z-index: 1000;
-      background: rgba(10,10,10,.92);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nav-logo {
-      font-family: var(--serif);
-      font-size: 1.6rem;
-      font-weight: 900;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      color: var(--lime);
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 2rem;
-      list-style: none;
-    }
-
-    .nav-links a {
-      font-family: var(--sans);
-      font-size: .8rem;
-      font-weight: 500;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      transition: color .2s;
-    }
-    .nav-links a:hover { color: var(--lime); }
-
-    .nav-cta {
-      font-family: var(--sans);
-      font-size: .75rem;
-      font-weight: 600;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      padding: .55rem 1.4rem;
-      background: var(--lime);
-      color: var(--black);
-      border: none;
-      cursor: pointer;
-      transition: background .2s, transform .15s;
-      position: relative;
-      display: inline-block;
-    }
-    .nav-cta:hover { background: #d9ff50; }
-
-    /* =====================================================
-       SPLIT-SCREEN LAYOUT
-    ===================================================== */
-    #layout {
-      display: flex;
-      min-height: 100vh;
-      padding-top: var(--nav-h);
-    }
-
-    /* LEFT PANEL — sticky image */
-    #left-panel {
-      position: sticky;
-      top: var(--nav-h);
-      width: var(--split);
-      height: calc(100vh - var(--nav-h));
-      flex-shrink: 0;
-      overflow: hidden;
-      background: var(--dark);
-    }
-
-    /* image layers — crossfade by stacking */
-    .panel-img {
-      position: absolute;
-      inset: 0;
-      background-size: cover;
-      background-position: center;
-      background-color: var(--dark);
-      opacity: 0;
-      transition: opacity .7s cubic-bezier(.4,0,.2,1);
-      will-change: opacity, transform;
-    }
-    .panel-img.active { opacity: 1; }
-
-    /* dark vignette over left image */
-    #left-panel::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        to right,
-        rgba(10,10,10,.15) 0%,
-        rgba(10,10,10,.5)  100%
-      );
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    /* RIGHT PANEL — scrolling content */
-    #right-panel {
-      width: var(--split);
-      flex-shrink: 0;
-      background: var(--black);
-    }
-
-    /* =====================================================
-       SECTION BASE
-    ===================================================== */
-    .section {
-      padding: 7rem 4.5rem;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      border-bottom: 1px solid var(--border);
-      position: relative;
-    }
-
-    .section:last-child { border-bottom: none; }
-
-    .section-tag {
-      font-family: var(--serif);
-      font-size: .75rem;
-      font-weight: 700;
-      letter-spacing: .3em;
-      text-transform: uppercase;
-      color: var(--lime);
-      margin-bottom: 1.2rem;
-      display: flex;
-      align-items: center;
-      gap: .6rem;
-    }
-
-    .section-tag::before {
-      content: '';
-      display: inline-block;
-      width: 28px;
-      height: 2px;
-      background: var(--lime);
-    }
-
-    /* STAGGER REVEAL */
-    .reveal {
-      opacity: 0;
-      transform: translateY(32px);
-      transition: opacity .6s cubic-bezier(.4,0,.2,1), transform .6s cubic-bezier(.4,0,.2,1);
-    }
-    .reveal.in {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* =====================================================
-       S1 — HERO
-    ===================================================== */
-    #s1 { padding-top: 6rem; justify-content: center; gap: .5rem; }
-
-    .hero-pre {
-      font-family: var(--sans);
-      font-size: .72rem;
-      font-weight: 600;
-      letter-spacing: .3em;
-      text-transform: uppercase;
-      color: var(--lime);
-      margin-bottom: 1rem;
-    }
-
-    .hero-headline {
-      font-family: var(--serif);
-      font-size: clamp(4rem, 8.5vw, 7.5rem);
-      font-weight: 900;
-      line-height: .9;
-      text-transform: uppercase;
-      letter-spacing: -.01em;
-      color: #ffffff;
-      margin-bottom: 1.8rem;
-      position: relative;
-    }
-
-    /* GLITCH EFFECT */
-    .hero-headline.glitch {
-      animation: glitch-settle 1.2s cubic-bezier(.4,0,.2,1) both;
-    }
-
-    @keyframes glitch-settle {
-      0%   { clip-path: inset(0 0 0 0); transform: skewX(-18deg) scaleX(1.04); color: var(--lime); }
-      8%   { clip-path: inset(30% 0 20% 0); transform: skewX(6deg) translateX(-6px); color: #fff; }
-      16%  { clip-path: inset(60% 0 5% 0);  transform: skewX(-4deg) translateX(4px); color: var(--lime); }
-      24%  { clip-path: inset(10% 0 55% 0); transform: skewX(10deg) translateX(-3px); color: #fff; }
-      32%  { clip-path: inset(0 0 0 0);     transform: skewX(-6deg); color: var(--lime); }
-      48%  { clip-path: inset(0 0 0 0);     transform: skewX(2deg) scaleX(1.01); color: #fff; }
-      64%  { clip-path: inset(0 0 0 0);     transform: skewX(-1deg); }
-      80%  { clip-path: inset(0 0 0 0);     transform: none; color: #fff; }
-      100% { clip-path: inset(0 0 0 0);     transform: none; color: #ffffff; }
-    }
-
-    .hero-headline .lime { color: var(--lime); }
-
-    .hero-sub {
-      font-family: var(--sans);
-      font-size: 1.05rem;
-      font-weight: 300;
-      color: var(--text-dim);
-      max-width: 38ch;
-      line-height: 1.65;
-      margin-bottom: 2.8rem;
-    }
-
-    .hero-ctas {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .btn-primary {
-      font-family: var(--sans);
-      font-size: .78rem;
-      font-weight: 600;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-      padding: .9rem 2.2rem;
-      background: var(--lime);
-      color: var(--black);
-      border: none;
-      cursor: pointer;
-      position: relative;
-      display: inline-block;
-      transition: background .2s;
-    }
-    .btn-primary:hover { background: #d9ff50; }
-
-    .btn-secondary {
-      font-family: var(--sans);
-      font-size: .78rem;
-      font-weight: 600;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-      padding: .9rem 2.2rem;
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      position: relative;
-      display: inline-block;
-      transition: border-color .2s, color .2s;
-    }
-    .btn-secondary:hover { border-color: var(--lime); color: var(--lime); }
-
-    .hero-scroll-hint {
-      margin-top: 4rem;
-      display: flex;
-      align-items: center;
-      gap: .75rem;
-      font-size: .65rem;
-      font-weight: 500;
-      letter-spacing: .2em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .scroll-arrow {
-      width: 20px;
-      height: 20px;
-      border-right: 2px solid var(--muted);
-      border-bottom: 2px solid var(--muted);
-      transform: rotate(45deg);
-      animation: bounceDown .9s ease-in-out infinite;
-    }
-
-    @keyframes bounceDown {
-      0%, 100% { transform: rotate(45deg) translateY(0); }
-      50%       { transform: rotate(45deg) translateY(4px); }
-    }
-
-    /* =====================================================
-       S2 — STATS
-    ===================================================== */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 2px;
-      margin-top: 2.5rem;
-    }
-
-    .stat-cell {
-      background: var(--surface);
-      padding: 2.2rem 2rem;
-      border: 1px solid var(--border);
-    }
-
-    .stat-number {
-      font-family: var(--serif);
-      font-size: clamp(2.8rem, 5vw, 4.2rem);
-      font-weight: 900;
-      color: var(--lime);
-      line-height: 1;
-      letter-spacing: -.02em;
-    }
-
-    .stat-suffix {
-      font-family: var(--serif);
-      font-size: clamp(1.6rem, 3vw, 2.4rem);
-      font-weight: 700;
-      color: var(--lime);
-    }
-
-    .stat-label {
-      font-family: var(--sans);
-      font-size: .72rem;
-      font-weight: 500;
-      letter-spacing: .18em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      margin-top: .5rem;
-    }
-
-    /* =====================================================
-       S3 — PROGRAMS
-    ===================================================== */
-    .programs-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1px;
-      margin-top: 2.5rem;
-      background: var(--border);
-    }
-
-    .prog-card {
-      background: var(--surface);
-      padding: 2rem 1.8rem;
-      position: relative;
-      overflow: hidden;
-      cursor: default;
-      transition: background .25s;
-    }
-    .prog-card:hover { background: var(--darker); }
-    .prog-card::before {
-      content: '';
-      position: absolute;
-      bottom: 0; left: 0;
-      width: 0; height: 2px;
-      background: var(--lime);
-      transition: width .4s cubic-bezier(.4,0,.2,1);
-    }
-    .prog-card:hover::before { width: 100%; }
-
-    .prog-icon {
-      font-size: 1.8rem;
-      margin-bottom: 1rem;
-      line-height: 1;
-    }
-
-    .prog-name {
-      font-family: var(--serif);
-      font-size: 1.55rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: .04em;
-      color: #fff;
-      margin-bottom: .5rem;
-    }
-
-    .prog-desc {
-      font-size: .82rem;
-      color: var(--text-dim);
-      line-height: 1.6;
-      margin-bottom: 1rem;
-    }
-
-    .prog-sessions {
-      font-family: var(--sans);
-      font-size: .68rem;
-      font-weight: 600;
-      letter-spacing: .2em;
-      text-transform: uppercase;
-      color: var(--lime);
-    }
-
-    /* =====================================================
-       S4 — MEMBERSHIP
-    ===================================================== */
-    .pricing-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1rem;
-      margin-top: 2.5rem;
-    }
-
-    .price-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 2rem 2rem 1.8rem;
-      position: relative;
-      overflow: hidden;
-      cursor: default;
-    }
-
-    .price-card.popular {
-      border-color: var(--lime);
-      box-shadow: 0 0 32px var(--lime-glow), inset 0 0 32px rgba(200,241,53,.03);
-    }
-
-    .popular-badge {
-      position: absolute;
-      top: 0; right: 0;
-      background: var(--lime);
-      color: var(--black);
-      font-family: var(--sans);
-      font-size: .6rem;
-      font-weight: 700;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-      padding: .3rem .8rem;
-    }
-
-    .price-tier {
-      font-family: var(--serif);
-      font-size: 1.1rem;
-      font-weight: 700;
-      letter-spacing: .2em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      margin-bottom: .8rem;
-    }
-
-    .price-amount {
-      display: flex;
-      align-items: baseline;
-      gap: .2rem;
-      margin-bottom: 1.4rem;
-    }
-
-    .price-dollar {
-      font-family: var(--serif);
-      font-size: 1.3rem;
-      font-weight: 700;
-      color: var(--lime);
-    }
-
-    .price-number {
-      font-family: var(--serif);
-      font-size: 3.2rem;
-      font-weight: 900;
-      color: #fff;
-      line-height: 1;
-    }
-
-    .price-period {
-      font-size: .75rem;
-      color: var(--text-dim);
-    }
-
-    .price-features {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: .5rem;
-      margin-bottom: 1.6rem;
-    }
-
-    .price-features li {
-      font-size: .82rem;
-      color: var(--text-dim);
-      display: flex;
-      align-items: center;
-      gap: .55rem;
-    }
-
-    .price-features li::before {
-      content: '✓';
-      color: var(--lime);
-      font-weight: 700;
-      font-size: .85rem;
-      flex-shrink: 0;
-    }
-
-    .price-features li.no::before { content: '✕'; color: var(--muted); }
-    .price-features li.no { color: var(--muted); }
-
-    .btn-plan {
-      display: block;
-      width: 100%;
-      text-align: center;
-      font-family: var(--sans);
-      font-size: .72rem;
-      font-weight: 600;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-      padding: .8rem 1.2rem;
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: border-color .2s, color .2s, background .2s;
-    }
-    .btn-plan:hover { border-color: var(--lime); color: var(--lime); }
-    .price-card.popular .btn-plan {
-      background: var(--lime);
-      color: var(--black);
-      border-color: var(--lime);
-    }
-    .price-card.popular .btn-plan:hover { background: #d9ff50; }
-
-    /* =====================================================
-       S5 — TRAINERS
-    ===================================================== */
-    .trainers-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1px;
-      margin-top: 2.5rem;
-      background: var(--border);
-    }
-
-    .trainer-card {
-      background: var(--surface);
-      padding: 1.8rem 2rem;
-      display: flex;
-      align-items: center;
-      gap: 1.5rem;
-      transition: background .2s;
-      cursor: default;
-    }
-    .trainer-card:hover { background: var(--darker); }
-
-    .trainer-avatar {
-      width: 64px;
-      height: 64px;
-      border-radius: 0;
-      background: var(--border);
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--serif);
-      font-size: 1.6rem;
-      font-weight: 900;
-      color: var(--lime);
-      border: 2px solid var(--border);
-      letter-spacing: -.02em;
-    }
-
-    .trainer-name {
-      font-family: var(--serif);
-      font-size: 1.4rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: .04em;
-      color: #fff;
-      margin-bottom: .2rem;
-    }
-
-    .trainer-spec {
-      font-size: .68rem;
-      font-weight: 600;
-      letter-spacing: .18em;
-      text-transform: uppercase;
-      color: var(--lime);
-      margin-bottom: .4rem;
-    }
-
-    .trainer-bio {
-      font-size: .8rem;
-      color: var(--text-dim);
-      line-height: 1.55;
-    }
-
-    /* =====================================================
-       S6 — CONTACT
-    ===================================================== */
-    .contact-form {
-      display: flex;
-      flex-direction: column;
-      gap: 1.1rem;
-      margin-top: 2.5rem;
-      max-width: 460px;
-    }
-
-    .cf-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-    }
-
-    .cf-field {
-      display: flex;
-      flex-direction: column;
-      gap: .35rem;
-    }
-
-    .cf-field label {
-      font-size: .62rem;
-      font-weight: 600;
-      letter-spacing: .22em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-    }
-
-    .cf-field input,
-    .cf-field select,
-    .cf-field textarea {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: var(--sans);
-      font-size: .9rem;
-      padding: .7rem .9rem;
-      outline: none;
-      transition: border-color .2s;
-      resize: none;
-      -webkit-appearance: none;
-      width: 100%;
-    }
-    .cf-field input:focus,
-    .cf-field select:focus,
-    .cf-field textarea:focus { border-color: var(--lime); }
-    .cf-field input::placeholder,
-    .cf-field textarea::placeholder { color: var(--muted); }
-    .cf-field select option { background: var(--dark); }
-    .cf-field input.err,
-    .cf-field select.err,
-    .cf-field textarea.err { border-color: #ff4444; }
-
-    .cf-err {
-      font-size: .62rem;
-      color: #ff4444;
-      display: none;
-    }
-    .cf-err.show { display: block; }
-
-    .btn-submit {
-      font-family: var(--sans);
-      font-size: .78rem;
-      font-weight: 600;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-      padding: .95rem 2.4rem;
-      background: var(--lime);
-      color: var(--black);
-      border: none;
-      cursor: pointer;
-      align-self: flex-start;
-      position: relative;
-      transition: background .2s;
-    }
-    .btn-submit:hover { background: #d9ff50; }
-
-    .contact-success {
-      display: none;
-      padding: 2rem;
-      background: rgba(200,241,53,.07);
-      border: 1px solid rgba(200,241,53,.3);
-      margin-top: 1rem;
-    }
-    .contact-success.show { display: block; }
-    .contact-success h4 {
-      font-family: var(--serif);
-      font-size: 1.4rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--lime);
-      margin-bottom: .4rem;
-    }
-    .contact-success p {
-      font-size: .85rem;
-      color: var(--text-dim);
-    }
-
-    /* =====================================================
-       FOOTER
-    ===================================================== */
-    #footer {
-      background: var(--darker);
-      border-top: 1px solid var(--border);
-      padding: 2rem 4.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .footer-logo {
-      font-family: var(--serif);
-      font-size: 1.2rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      color: var(--lime);
-      letter-spacing: .06em;
-    }
-
-    .footer-copy {
-      font-size: .72rem;
-      color: var(--muted);
-      letter-spacing: .08em;
-    }
-
-    /* =====================================================
-       TILT CARD BASE
-    ===================================================== */
-    .tilt {
-      transform-style: preserve-3d;
-      will-change: transform;
-    }
-
-    /* =====================================================
-       MOBILE — RESPONSIVE
-    ===================================================== */
-    @media (max-width: 900px) {
-      :root { --split: 100%; }
-
-      #layout { flex-direction: column; }
-
-      #left-panel {
-        position: relative;
-        top: auto;
-        width: 100%;
-        height: 50vw;
-        min-height: 240px;
-        max-height: 380px;
-      }
-
-      #right-panel { width: 100%; }
-
-      .section { padding: 5rem 1.6rem; min-height: auto; }
-
-      #nav { padding: 0 1.2rem; }
-      .nav-links { display: none; }
-
-      .stats-grid,
-      .programs-grid { grid-template-columns: 1fr; }
-
-      .cf-row { grid-template-columns: 1fr; }
-
-      #footer { flex-direction: column; gap: .5rem; text-align: center; padding: 1.5rem; }
-
-      .hero-headline { font-size: clamp(3rem, 11vw, 5rem); }
-    }
-
-    /* =====================================================
-       REDUCED MOTION
-    ===================================================== */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: .01ms !important;
-        transition-duration: .01ms !important;
-      }
-      .hero-headline.glitch { animation: none !important; color: #fff; }
-      .reveal { opacity: 1 !important; transform: none !important; }
-      .panel-img { transition: opacity .01ms; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORGE Athletic — Train Like You Mean It</title>
+<meta name="description" content="FORGE Athletic. Strength, conditioning, combat, recovery. 1402 Foundry Ave. First session free.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0a0a0a;
+  --coal:#111111;
+  --red:#e01e28;
+  --bone:#f2efe9;
+  --steel:#6f6c68;
+  --rule:#232120;
+  --pad:clamp(24px,4vw,56px);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto}
+body{
+  background:var(--black);
+  color:var(--bone);
+  font-family:'Archivo',sans-serif;
+  font-stretch:100%;
+  font-size:16px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:var(--red);color:var(--black)}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;background:none;border:none;color:inherit;cursor:pointer}
+
+/* ---------- type voices ---------- */
+.disp{
+  font-stretch:62%;
+  font-weight:850;
+  text-transform:uppercase;
+  line-height:.88;
+  letter-spacing:.005em;
+}
+.mono{
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.mono.red{color:var(--red)}
+.mono.dim{color:var(--steel)}
+
+/* ---------- cursor ---------- */
+.cursor{
+  position:fixed;top:0;left:0;z-index:9999;pointer-events:none;
+  width:10px;height:10px;background:var(--red);
+  transform:translate(-50%,-50%);
+  mix-blend-mode:normal;
+  transition:width .25s cubic-bezier(.7,0,.2,1),height .25s cubic-bezier(.7,0,.2,1),background .25s;
+}
+.cursor.is-hover{width:56px;height:56px;background:var(--bone);mix-blend-mode:difference}
+@media (pointer:coarse){.cursor{display:none}}
+
+/* ---------- nav ---------- */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:stretch;justify-content:space-between;
+  height:64px;
+  background:rgba(10,10,10,.88);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--rule);
+}
+.nav-logo{
+  display:flex;align-items:center;gap:10px;
+  padding:0 var(--pad);
+  border-right:1px solid var(--rule);
+  font-stretch:62%;font-weight:900;font-size:22px;text-transform:uppercase;letter-spacing:.02em;
+}
+.nav-logo em{font-style:normal;color:var(--red)}
+.nav-links{display:flex;align-items:stretch}
+.nav-links a{
+  display:flex;align-items:center;
+  padding:0 22px;
+  border-left:1px solid var(--rule);
+  font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--steel);
+  transition:color .2s,background .2s;
+}
+.nav-links a:hover{color:var(--bone);background:var(--coal)}
+.nav-links a.nav-join{background:var(--red);color:var(--black);font-weight:700}
+.nav-links a.nav-join:hover{background:var(--bone);color:var(--black)}
+@media (max-width:900px){
+  .nav-links a:not(.nav-join){display:none}
+}
+
+/* ---------- split stage ---------- */
+.stage{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  align-items:start;
+}
+.visual{
+  position:sticky;top:0;
+  height:100vh;height:100svh;
+  overflow:hidden;
+  background:var(--coal);
+}
+.vp{
+  position:absolute;inset:0;
+  clip-path:inset(100% 0% 0% 0%);
+  will-change:clip-path;
+}
+.vp:first-child{clip-path:inset(0% 0% 0% 0%)}
+.vp img{
+  width:100%;height:100%;object-fit:cover;
+  filter:grayscale(.35) contrast(1.12) brightness(.86);
+  will-change:transform;
+}
+.vp::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(10,10,10,.35) 0%,rgba(10,10,10,0) 35%,rgba(10,10,10,0) 60%,rgba(10,10,10,.65) 100%);
+}
+.visual-caption{
+  position:absolute;left:0;right:0;bottom:0;z-index:10;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px var(--pad);
+  border-top:1px solid rgba(242,239,233,.18);
+}
+.visual-caption .cap-name{
+  font-stretch:62%;font-weight:800;text-transform:uppercase;font-size:20px;letter-spacing:.03em;
+}
+.visual-index{
+  position:absolute;top:84px;left:var(--pad);z-index:10;
+  display:flex;align-items:baseline;gap:6px;
+}
+.visual-index .ix-cur{
+  font-stretch:62%;font-weight:900;font-size:64px;line-height:1;color:var(--red);
+}
+.visual-index .ix-total{font-family:'JetBrains Mono',monospace;font-size:12px;color:rgba(242,239,233,.6)}
+.visual-bar{
+  position:absolute;top:0;right:0;bottom:0;width:3px;z-index:11;background:rgba(242,239,233,.12);
+}
+.visual-bar i{
+  position:absolute;top:0;left:0;right:0;
+  height:100%;background:var(--red);
+  transform-origin:top;transform:scaleY(0);
+  display:block;
+}
+
+/* ---------- right feed ---------- */
+.feed{border-left:1px solid var(--rule);min-width:0}
+.sec{
+  min-height:100vh;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:110px var(--pad) 80px;
+  border-bottom:1px solid var(--rule);
+  position:relative;
+}
+.m-img{display:none}
+
+/* line-reveal machinery */
+.ln{display:block;overflow:hidden}
+.ln-in{display:block;will-change:transform}
+
+/* ---------- hero ---------- */
+.hero-kick{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.hero-kick::before{content:"";width:42px;height:2px;background:var(--red)}
+.hero h1{
+  font-size:clamp(58px,7.2vw,124px);
+  margin-bottom:34px;
+}
+.hero h1 .hit{color:var(--red)}
+.hero-sub{
+  max-width:44ch;color:var(--steel);font-size:17px;margin-bottom:40px;
+}
+.hero-sub strong{color:var(--bone);font-weight:600}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;gap:12px;
+  padding:18px 32px;
+  background:var(--red);color:var(--black);
+  font-stretch:70%;font-weight:800;text-transform:uppercase;font-size:16px;letter-spacing:.04em;
+  border:1px solid var(--red);
+  will-change:transform;
+  transition:background .18s,color .18s;
+}
+.btn:hover{background:var(--bone);border-color:var(--bone)}
+.btn.ghost{background:transparent;color:var(--bone);border:1px solid var(--rule)}
+.btn.ghost:hover{border-color:var(--bone);color:var(--bone);background:transparent}
+.btn .arr{font-family:'JetBrains Mono',monospace;font-weight:700}
+.hero-stats{
+  display:flex;gap:0;margin-top:64px;border:1px solid var(--rule);
+}
+.hero-stats div{
+  flex:1;padding:16px 18px;border-right:1px solid var(--rule);
+}
+.hero-stats div:last-child{border-right:0}
+.hero-stats b{
+  display:block;font-stretch:62%;font-weight:850;font-size:30px;line-height:1;text-transform:uppercase;margin-bottom:6px;
+}
+.hero-stats b i{font-style:normal;color:var(--red)}
+
+/* ---------- ticker ---------- */
+.ticker{
+  overflow:hidden;white-space:nowrap;
+  border-bottom:1px solid var(--rule);
+  background:var(--red);color:var(--black);
+  grid-column:1 / -1;
+}
+.ticker-track{display:inline-flex;will-change:transform;animation:tick 22s linear infinite}
+.ticker span{
+  display:inline-block;padding:12px 0;
+  font-stretch:62%;font-weight:850;text-transform:uppercase;font-size:20px;letter-spacing:.04em;
+}
+.ticker span::after{content:"//";margin:0 22px;font-family:'JetBrains Mono',monospace;font-weight:400}
+@keyframes tick{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.ticker-track{animation:none}}
+
+/* ---------- program sections ---------- */
+.sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:8px}
+.sec-num{
+  font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--red);letter-spacing:.1em;
+}
+.sec-tag{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--steel);letter-spacing:.12em;text-transform:uppercase}
+.sec h2{
+  font-size:clamp(52px,5.6vw,96px);
+  margin-bottom:26px;
+}
+.sec h2 .stroke{
+  color:transparent;
+  -webkit-text-stroke:1.5px var(--bone);
+}
+.sec-body{max-width:46ch;color:var(--steel);font-size:16px;margin-bottom:36px}
+.sec-body strong{color:var(--bone);font-weight:600}
+.spec{
+  border-top:2px solid var(--red);
+  margin-bottom:36px;
+}
+.spec-row{
+  display:grid;grid-template-columns:130px 1fr;gap:16px;
+  padding:13px 0;border-bottom:1px solid var(--rule);
+  font-family:'JetBrains Mono',monospace;font-size:12.5px;letter-spacing:.03em;
+}
+.spec-row dt{color:var(--steel);text-transform:uppercase;letter-spacing:.1em;font-size:11px;padding-top:1px}
+.spec-row dd{color:var(--bone)}
+.sec-link{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--bone);
+  border-bottom:1px solid var(--red);
+  padding-bottom:6px;
+  transition:color .2s;
+}
+.sec-link:hover{color:var(--red)}
+
+/* ---------- pricing ---------- */
+.plans{display:flex;flex-direction:column;border:1px solid var(--rule);margin-bottom:30px}
+.plan{
+  display:grid;grid-template-columns:1fr auto;gap:8px 24px;
+  padding:26px 24px;border-bottom:1px solid var(--rule);
+  position:relative;
+  transition:background .2s;
+}
+.plan:last-child{border-bottom:0}
+.plan:hover{background:var(--coal)}
+.plan.feature{border-left:3px solid var(--red)}
+.plan-name{
+  font-stretch:62%;font-weight:850;text-transform:uppercase;font-size:30px;line-height:1;
+}
+.plan-price{
+  font-stretch:62%;font-weight:850;font-size:30px;line-height:1;text-align:right;
+}
+.plan-price small{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:400;color:var(--steel);display:block;margin-top:4px;text-transform:uppercase;letter-spacing:.08em}
+.plan-desc{grid-column:1 / -1;color:var(--steel);font-size:14px;max-width:52ch}
+.plan .badge{
+  position:absolute;top:-1px;right:-1px;
+  background:var(--red);color:var(--black);
+  font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:5px 10px;
+}
+.fine{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--steel);letter-spacing:.04em;line-height:1.8}
+.fine b{color:var(--red);font-weight:500}
+
+/* ---------- location ---------- */
+.loc-addr{
+  font-size:clamp(30px,3vw,44px);
+  margin-bottom:34px;
+}
+.loc-addr a{border-bottom:2px solid var(--red)}
+.hours{border-top:2px solid var(--red);margin-bottom:38px}
+.hours-row{
+  display:flex;justify-content:space-between;
+  padding:12px 0;border-bottom:1px solid var(--rule);
+  font-family:'JetBrains Mono',monospace;font-size:12.5px;letter-spacing:.05em;
+}
+.hours-row span:first-child{color:var(--steel);text-transform:uppercase;font-size:11px;letter-spacing:.12em}
+.hours-row.now span:last-child{color:var(--red)}
+
+/* ---------- footer ---------- */
+.footer{
+  grid-column:1 / -1;
+  border-top:1px solid var(--rule);
+  padding:60px var(--pad) 40px;
+}
+.footer-word{
+  font-stretch:62%;font-weight:900;text-transform:uppercase;
+  font-size:clamp(72px,14vw,240px);line-height:.85;
+  color:transparent;-webkit-text-stroke:1px var(--rule);
+  user-select:none;
+  margin-bottom:44px;
+  transition:color .6s,-webkit-text-stroke-color .6s;
+}
+.footer-word:hover{color:var(--red);-webkit-text-stroke-color:var(--red)}
+.footer-meta{
+  display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  border-top:1px solid var(--rule);padding-top:22px;
+}
+
+/* ---------- responsive: stack under 900px ---------- */
+@media (max-width:900px){
+  .stage{grid-template-columns:1fr}
+  .visual{display:none}
+  .feed{border-left:0}
+  .sec{min-height:0;padding:80px var(--pad) 64px}
+  .m-img{
+    display:block;height:44vw;min-height:220px;overflow:hidden;
+    margin:0 0 36px;border:1px solid var(--rule);
+  }
+  .m-img img{width:100%;height:100%;object-fit:cover;filter:grayscale(.35) contrast(1.12) brightness(.86)}
+  .hero-stats{flex-direction:column}
+  .hero-stats div{border-right:0;border-bottom:1px solid var(--rule)}
+  .hero-stats div:last-child{border-bottom:0}
+}
+
+/* focus visibility */
+a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+
+@media (prefers-reduced-motion:reduce){
+  .cursor{display:none}
+}
+</style>
 </head>
 <body>
 
-<!-- PROGRESS BAR -->
-<div id="progress-bar"></div>
+<div class="cursor" aria-hidden="true"></div>
 
-<!-- NAV -->
-<nav id="nav">
-  <span class="nav-logo">Forge</span>
-  <ul class="nav-links">
-    <li><a href="#s1">Home</a></li>
-    <li><a href="#s2">Stats</a></li>
-    <li><a href="#s3">Programs</a></li>
-    <li><a href="#s4">Membership</a></li>
-    <li><a href="#s5">Trainers</a></li>
-    <li><a href="#s6">Contact</a></li>
-  </ul>
-  <button class="nav-cta mag-btn" onclick="document.getElementById('s4').scrollIntoView({behavior:'smooth'})">Join Now</button>
+<nav class="nav">
+  <a class="nav-logo" href="#top" data-hover>FORGE<em>.</em>ATHLETIC</a>
+  <div class="nav-links">
+    <a href="#ironwork" data-hover>Programs</a>
+    <a href="#membership" data-hover>Membership</a>
+    <a href="#location" data-hover>Location</a>
+    <a href="#membership" class="nav-join" data-hover data-magnetic>Join</a>
+  </div>
 </nav>
 
-<!-- SPLIT LAYOUT -->
-<div id="layout">
+<main class="stage" id="top">
 
-  <!-- LEFT PANEL — sticky image -->
-  <div id="left-panel" aria-hidden="true">
-    <div class="panel-img active" id="img-0" style="background-image:url('images/gym-1.jpg')"></div>
-    <div class="panel-img"        id="img-1" style="background-image:url('images/gym-2.jpg')"></div>
-    <div class="panel-img"        id="img-2" style="background-image:url('images/gym-3.jpg')"></div>
-    <div class="panel-img"        id="img-3" style="background-image:url('images/gym-4.jpg')"></div>
-    <div class="panel-img"        id="img-4" style="background-image:url('images/gym-5.jpg')"></div>
-    <div class="panel-img"        id="img-5" style="background-image:url('images/gym-6.jpg')"></div>
+  <!-- ============ PINNED LEFT VISUAL ============ -->
+  <aside class="visual" aria-hidden="true">
+    <figure class="vp"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1600&auto=format&fit=crop" alt=""></figure>
+    <figure class="vp"><img src="https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?q=80&w=1600&auto=format&fit=crop" alt=""></figure>
+    <figure class="vp"><img src="https://images.unsplash.com/photo-1461896836934-ffe607ba8211?q=80&w=1600&auto=format&fit=crop" alt=""></figure>
+    <figure class="vp"><img src="https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?q=80&w=1600&auto=format&fit=crop" alt=""></figure>
+    <figure class="vp"><img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=1600&auto=format&fit=crop" alt=""></figure>
+    <figure class="vp"><img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=1600&auto=format&fit=crop" alt=""></figure>
+    <figure class="vp"><img src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?q=80&w=1600&auto=format&fit=crop" alt=""></figure>
+
+    <div class="visual-index">
+      <span class="ix-cur" id="ixCur">01</span>
+      <span class="ix-total">/ 07</span>
+    </div>
+    <div class="visual-caption">
+      <span class="cap-name" id="capName">The Floor</span>
+      <span class="mono" id="capMeta" style="color:rgba(242,239,233,.6)">Forge Athletic — EST. 2014</span>
+    </div>
+    <div class="visual-bar"><i id="progressBar"></i></div>
+  </aside>
+
+  <!-- ============ SCROLLING RIGHT FEED ============ -->
+  <div class="feed">
+
+    <!-- HERO -->
+    <section class="sec hero" data-panel="0" data-name="The Floor" data-meta="Forge Athletic — EST. 2014">
+      <div class="m-img"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1200&auto=format&fit=crop" alt="Dark training floor lined with racks and iron"></div>
+      <p class="hero-kick mono red">Forge Athletic — Detroit — EST. 2014</p>
+      <h1 class="disp">
+        <span class="ln"><span class="ln-in">Nobody</span></span>
+        <span class="ln"><span class="ln-in">drifts into</span></span>
+        <span class="ln"><span class="ln-in"><span class="hit">strong.</span></span></span>
+      </h1>
+      <p class="hero-sub">Twelve years, one converted foundry, zero machines that do the work for you. Barbells, sleds, heavy bags, and coaches who count your reps out loud. <strong>Your first session costs nothing but the effort.</strong></p>
+      <div class="cta-row">
+        <a href="#membership" class="btn" data-hover data-magnetic>Claim a free session <span class="arr">→</span></a>
+        <a href="#ironwork" class="btn ghost" data-hover data-magnetic>See the programs</a>
+      </div>
+      <div class="hero-stats">
+        <div><b>14<i>K</i></b><span class="mono dim">SQ FT of floor</span></div>
+        <div><b>6<i>:</i>00</b><span class="mono dim">First bar loaded</span></div>
+        <div><b>1<i>:</i>5</b><span class="mono dim">Coach-to-lifter cap</span></div>
+      </div>
+    </section>
+
+    <!-- 01 IRONWORK -->
+    <section class="sec" id="ironwork" data-panel="1" data-name="Ironwork" data-meta="Program 01 — Strength">
+      <div class="m-img"><img src="https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?q=80&w=1200&auto=format&fit=crop" alt="Lifter setting up a heavy deadlift"></div>
+      <div class="sec-head"><span class="sec-num">PRG—01</span><span class="sec-tag">Strength</span></div>
+      <h2 class="disp">
+        <span class="ln"><span class="ln-in">Iron<span class="stroke">work</span></span></span>
+      </h2>
+      <p class="sec-body">Eight-week barbell blocks built around the four lifts that matter: squat, bench, deadlift, press. Every session is programmed, logged, and watched — <strong>five lifters per coach, never more.</strong> You will know your numbers, and you will watch them climb.</p>
+      <dl class="spec">
+        <div class="spec-row"><dt>Schedule</dt><dd>MON / WED / FRI — 06:00, 12:15, 18:30</dd></div>
+        <div class="spec-row"><dt>Session</dt><dd>75 minutes, programmed + coached</dd></div>
+        <div class="spec-row"><dt>Cap</dt><dd>5 lifters per coach</dd></div>
+        <div class="spec-row"><dt>Head coach</dt><dd>Dee Kowalski — 12 years under the bar</dd></div>
+      </dl>
+      <a href="#membership" class="sec-link" data-hover>Test your openers → free intro lift</a>
+    </section>
+
+    <!-- 02 ENGINE ROOM -->
+    <section class="sec" data-panel="2" data-name="Engine Room" data-meta="Program 02 — Conditioning">
+      <div class="m-img"><img src="https://images.unsplash.com/photo-1461896836934-ffe607ba8211?q=80&w=1200&auto=format&fit=crop" alt="Athletes sprinting off the line on a track"></div>
+      <div class="sec-head"><span class="sec-num">PRG—02</span><span class="sec-tag">Conditioning</span></div>
+      <h2 class="disp">
+        <span class="ln"><span class="ln-in">Engine</span></span>
+        <span class="ln"><span class="ln-in"><span class="stroke">Room</span></span></span>
+      </h2>
+      <p class="sec-body">Rowers, sleds, assault bikes, and a 40-metre turf strip. Interval work programmed by heart-rate zone, not by vibes — <strong>you wear a strap, the screen doesn't lie.</strong> Forty-five minutes that make the rest of your week easier.</p>
+      <dl class="spec">
+        <div class="spec-row"><dt>Schedule</dt><dd>TUE / THU — 06:00, 17:30 · SAT — 09:00</dd></div>
+        <div class="spec-row"><dt>Session</dt><dd>45 minutes, zone-based intervals</dd></div>
+        <div class="spec-row"><dt>Cap</dt><dd>12 athletes per class</dd></div>
+        <div class="spec-row"><dt>Head coach</dt><dd>Marcus Aiyele — ex-800m, Michigan State</dd></div>
+      </dl>
+      <a href="#membership" class="sec-link" data-hover>Build the engine → first class free</a>
+    </section>
+
+    <!-- 03 SOUTHPAW -->
+    <section class="sec" data-panel="3" data-name="Southpaw" data-meta="Program 03 — Combat">
+      <div class="m-img"><img src="https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?q=80&w=1200&auto=format&fit=crop" alt="Boxer wrapping hands before bagwork"></div>
+      <div class="sec-head"><span class="sec-num">PRG—03</span><span class="sec-tag">Combat</span></div>
+      <h2 class="disp">
+        <span class="ln"><span class="ln-in">South<span class="stroke">paw</span></span></span>
+      </h2>
+      <p class="sec-body">Boxing fundamentals the old way: footwork before combos, combos before bags, bags before anyone talks about sparring. Wraps on, phones in the locker. <strong>Sparring is invite-only and earned</strong> — usually around month three.</p>
+      <dl class="spec">
+        <div class="spec-row"><dt>Schedule</dt><dd>MON / WED — 19:45 · SAT — 10:30</dd></div>
+        <div class="spec-row"><dt>Session</dt><dd>60 minutes, technical + bagwork</dd></div>
+        <div class="spec-row"><dt>Gear</dt><dd>Wraps required — loaner gloves available</dd></div>
+        <div class="spec-row"><dt>Head coach</dt><dd>Rosa Delgado — 22–3 amateur, Golden Gloves</dd></div>
+      </dl>
+      <a href="#membership" class="sec-link" data-hover>Learn to hit → intro class free</a>
+    </section>
+
+    <!-- 04 REBUILD -->
+    <section class="sec" data-panel="4" data-name="Rebuild" data-meta="Program 04 — Recovery">
+      <div class="m-img"><img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=1200&auto=format&fit=crop" alt="Athlete moving through a deep mobility stretch"></div>
+      <div class="sec-head"><span class="sec-num">PRG—04</span><span class="sec-tag">Recovery</span></div>
+      <h2 class="disp">
+        <span class="ln"><span class="ln-in">Re<span class="stroke">build</span></span></span>
+      </h2>
+      <p class="sec-body">The session that lets you keep every other session. Guided mobility work, loaded stretching, and tissue prep — then the sauna at 90°C and the plunge at 6°C. <strong>Contrast Sundays are the busiest hour we run.</strong> That tells you something.</p>
+      <dl class="spec">
+        <div class="spec-row"><dt>Schedule</dt><dd>TUE / THU — 20:00 · SUN — 10:00 contrast</dd></div>
+        <div class="spec-row"><dt>Session</dt><dd>50 minutes mobility + sauna/plunge access</dd></div>
+        <div class="spec-row"><dt>Facilities</dt><dd>8-person sauna, 2 cold plunges, turf zone</dd></div>
+        <div class="spec-row"><dt>Lead</dt><dd>Priya Nair — DPT, strength-athlete rehab</dd></div>
+      </dl>
+      <a href="#membership" class="sec-link" data-hover>Recover harder → first session free</a>
+    </section>
+
+    <!-- 05 MEMBERSHIP -->
+    <section class="sec" id="membership" data-panel="5" data-name="Membership" data-meta="Pick a lane — cancel anytime">
+      <div class="m-img"><img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=1200&auto=format&fit=crop" alt="Athlete mid-set with a kettlebell"></div>
+      <div class="sec-head"><span class="sec-num">05</span><span class="sec-tag">Membership</span></div>
+      <h2 class="disp">
+        <span class="ln"><span class="ln-in">Pick a lane.</span></span>
+        <span class="ln"><span class="ln-in"><span class="stroke">Show up.</span></span></span>
+      </h2>
+      <p class="sec-body">No initiation fees, no 12-month traps, no "processing charges." Month to month, cancel with a text. <strong>If you stop showing up, we'd rather have the rack back.</strong></p>
+      <div class="plans">
+        <div class="plan" data-hover>
+          <span class="plan-name">Iron</span>
+          <span class="plan-price">$79<small>/ month</small></span>
+          <p class="plan-desc">Open floor access, all hours. Programs not included. For lifters who bring their own plan and just need serious iron.</p>
+        </div>
+        <div class="plan feature" data-hover>
+          <span class="badge">Most taken</span>
+          <span class="plan-name">Forge</span>
+          <span class="plan-price">$129<small>/ month</small></span>
+          <p class="plan-desc">Everything in Iron plus unlimited program sessions — Ironwork, Engine Room, Southpaw, Rebuild — and sauna/plunge access.</p>
+        </div>
+        <div class="plan" data-hover>
+          <span class="plan-name">Temper</span>
+          <span class="plan-price">$299<small>/ month</small></span>
+          <p class="plan-desc">Forge plus semi-private coaching: 2× weekly in a group of three, individualized programming, monthly testing day.</p>
+        </div>
+      </div>
+      <p class="fine"><b>DAY PASS $25</b> — credited toward your first month if you join within 7 days. Students and first responders: 15% off any tier, bring ID.</p>
+    </section>
+
+    <!-- 06 LOCATION -->
+    <section class="sec" id="location" data-panel="6" data-name="The Foundry" data-meta="1402 Foundry Ave, Detroit">
+      <div class="m-img"><img src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?q=80&w=1200&auto=format&fit=crop" alt="Athlete resting between sets on the gym floor"></div>
+      <div class="sec-head"><span class="sec-num">06</span><span class="sec-tag">Location</span></div>
+      <h2 class="disp">
+        <span class="ln"><span class="ln-in">Find the</span></span>
+        <span class="ln"><span class="ln-in"><span class="stroke">red door.</span></span></span>
+      </h2>
+      <p class="loc-addr disp"><a href="https://maps.google.com/?q=1402+Foundry+Ave+Detroit+MI" target="_blank" rel="noopener" data-hover>1402 Foundry Ave,<br>Detroit, MI 48207</a></p>
+      <div class="hours">
+        <div class="hours-row"><span>Mon — Fri</span><span>05:30 — 22:00</span></div>
+        <div class="hours-row"><span>Saturday</span><span>07:00 — 20:00</span></div>
+        <div class="hours-row now"><span>Sunday</span><span>08:00 — 14:00 · contrast at 10:00</span></div>
+      </div>
+      <div class="cta-row">
+        <a href="tel:+13135550142" class="btn ghost" data-hover data-magnetic>(313) 555-0142</a>
+        <a href="mailto:floor@forgeathletic.com" class="btn" data-hover data-magnetic>Book your free session <span class="arr">→</span></a>
+      </div>
+    </section>
   </div>
 
-  <!-- RIGHT PANEL — scrolling sections -->
-  <div id="right-panel">
+  <!-- TICKER -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track" id="tickerTrack">
+      <span>No mirrors</span><span>No machines that sit you down</span><span>No 12-month contracts</span><span>Chalk is free</span><span>First session free</span>
+      <span>No mirrors</span><span>No machines that sit you down</span><span>No 12-month contracts</span><span>Chalk is free</span><span>First session free</span>
+    </div>
+  </div>
 
-    <!-- S1: HERO -->
-    <section class="section" id="s1" data-img="0">
-      <p class="hero-pre reveal">FORGE Athletic &mdash; Est. 2019</p>
-      <h1 class="hero-headline glitch reveal" id="headline">
-        FORGE<br><span class="lime">YOUR</span><br>LIMITS
-      </h1>
-      <p class="hero-sub reveal">
-        Stop surviving your workouts. Start thriving past them. Expert coaching, elite facilities, and a community that pushes you beyond what you thought possible.
-      </p>
-      <div class="hero-ctas reveal">
-        <button class="btn-primary mag-btn" onclick="document.getElementById('s6').scrollIntoView({behavior:'smooth'})">Start Training</button>
-        <button class="btn-secondary mag-btn" onclick="document.getElementById('s4').scrollIntoView({behavior:'smooth'})">View Plans</button>
-      </div>
-      <div class="hero-scroll-hint reveal">
-        <div class="scroll-arrow"></div>
-        Scroll to explore
-      </div>
-    </section>
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-word" aria-hidden="true">FORGE</div>
+    <div class="footer-meta">
+      <span class="mono dim">© 2026 Forge Athletic LLC — Detroit, MI</span>
+      <span class="mono dim">@forgeathletic — floor@forgeathletic.com</span>
+      <span class="mono red">Built heavy.</span>
+    </div>
+  </footer>
 
-    <!-- S2: STATS -->
-    <section class="section" id="s2" data-img="1">
-      <p class="section-tag reveal">By the numbers</p>
-      <h2 class="reveal" style="font-family:var(--serif);font-size:clamp(2rem,4vw,3rem);font-weight:900;text-transform:uppercase;line-height:1;color:#fff;margin-bottom:.5rem;">
-        Results that<br><span style="color:var(--lime)">speak loud.</span>
-      </h2>
-      <p class="reveal" style="font-size:.9rem;color:var(--text-dim);max-width:36ch;margin-bottom:0;">Every metric earned by members who showed up and did the work.</p>
-      <div class="stats-grid">
-        <div class="stat-cell reveal">
-          <div class="stat-number"><span class="count" data-target="1200">0</span><span class="stat-suffix">+</span></div>
-          <div class="stat-label">Members</div>
-        </div>
-        <div class="stat-cell reveal">
-          <div class="stat-number"><span class="count" data-target="48">0</span></div>
-          <div class="stat-label">Classes / Week</div>
-        </div>
-        <div class="stat-cell reveal">
-          <div class="stat-number"><span class="count" data-target="12">0</span></div>
-          <div class="stat-label">Expert Trainers</div>
-        </div>
-        <div class="stat-cell reveal">
-          <div class="stat-number"><span class="count" data-target="2019">0</span></div>
-          <div class="stat-label">Est.</div>
-        </div>
-      </div>
-    </section>
+</main>
 
-    <!-- S3: PROGRAMS -->
-    <section class="section" id="s3" data-img="2">
-      <p class="section-tag reveal">What we offer</p>
-      <h2 class="reveal" style="font-family:var(--serif);font-size:clamp(2rem,4vw,3rem);font-weight:900;text-transform:uppercase;line-height:1;color:#fff;margin-bottom:.5rem;">
-        Built to<br><span style="color:var(--lime)">break limits.</span>
-      </h2>
-      <p class="reveal" style="font-size:.9rem;color:var(--text-dim);max-width:36ch;margin-bottom:0;">Four disciplines. One goal: make you unstoppable.</p>
-      <div class="programs-grid">
-        <div class="prog-card tilt reveal">
-          <div class="prog-icon">🏋️</div>
-          <div class="prog-name">Strength</div>
-          <div class="prog-desc">Olympic lifting, powerlifting fundamentals, and progressive overload programming for raw strength gains.</div>
-          <div class="prog-sessions">24 Sessions / Month</div>
-        </div>
-        <div class="prog-card tilt reveal">
-          <div class="prog-icon">⚡</div>
-          <div class="prog-name">HIIT</div>
-          <div class="prog-desc">High-intensity intervals designed to torch fat, build conditioning, and keep your metabolism firing all day.</div>
-          <div class="prog-sessions">32 Sessions / Month</div>
-        </div>
-        <div class="prog-card tilt reveal">
-          <div class="prog-icon">🥊</div>
-          <div class="prog-name">Boxing</div>
-          <div class="prog-desc">Technical striking, bag work, and pad drills. Full-body conditioning meets combat discipline.</div>
-          <div class="prog-sessions">16 Sessions / Month</div>
-        </div>
-        <div class="prog-card tilt reveal">
-          <div class="prog-icon">🧘</div>
-          <div class="prog-name">Recovery</div>
-          <div class="prog-desc">Mobility, active recovery, and deep tissue work so your body rebuilds stronger between sessions.</div>
-          <div class="prog-sessions">12 Sessions / Month</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- S4: MEMBERSHIP -->
-    <section class="section" id="s4" data-img="3">
-      <p class="section-tag reveal">Membership</p>
-      <h2 class="reveal" style="font-family:var(--serif);font-size:clamp(2rem,4vw,3rem);font-weight:900;text-transform:uppercase;line-height:1;color:#fff;margin-bottom:.5rem;">
-        Choose your<br><span style="color:var(--lime)">battleground.</span>
-      </h2>
-      <p class="reveal" style="font-size:.9rem;color:var(--text-dim);max-width:36ch;margin-bottom:0;">No contracts. Cancel anytime. Start strong.</p>
-      <div class="pricing-grid">
-        <div class="price-card tilt reveal">
-          <div class="price-tier">Starter</div>
-          <div class="price-amount">
-            <span class="price-dollar">$</span>
-            <span class="price-number">49</span>
-            <span class="price-period">&thinsp;/ mo</span>
-          </div>
-          <ul class="price-features">
-            <li>Gym floor access</li>
-            <li>8 group classes / month</li>
-            <li>Locker room access</li>
-            <li class="no">Personal training sessions</li>
-            <li class="no">Nutrition coaching</li>
-          </ul>
-          <button class="btn-plan mag-btn">Get Started</button>
-        </div>
-        <div class="price-card popular tilt reveal">
-          <div class="popular-badge">Most Popular</div>
-          <div class="price-tier">Pro</div>
-          <div class="price-amount">
-            <span class="price-dollar">$</span>
-            <span class="price-number">89</span>
-            <span class="price-period">&thinsp;/ mo</span>
-          </div>
-          <ul class="price-features">
-            <li>Unlimited gym access</li>
-            <li>Unlimited group classes</li>
-            <li>Locker room + towel service</li>
-            <li>2 PT sessions / month</li>
-            <li class="no">Nutrition coaching</li>
-          </ul>
-          <button class="btn-plan mag-btn">Join Pro</button>
-        </div>
-        <div class="price-card tilt reveal">
-          <div class="price-tier">Elite</div>
-          <div class="price-amount">
-            <span class="price-dollar">$</span>
-            <span class="price-number">149</span>
-            <span class="price-period">&thinsp;/ mo</span>
-          </div>
-          <ul class="price-features">
-            <li>Unlimited gym access</li>
-            <li>Unlimited group classes</li>
-            <li>Priority booking</li>
-            <li>4 PT sessions / month</li>
-            <li>Nutrition coaching included</li>
-          </ul>
-          <button class="btn-plan mag-btn">Go Elite</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- S5: TRAINERS -->
-    <section class="section" id="s5" data-img="4">
-      <p class="section-tag reveal">The Team</p>
-      <h2 class="reveal" style="font-family:var(--serif);font-size:clamp(2rem,4vw,3rem);font-weight:900;text-transform:uppercase;line-height:1;color:#fff;margin-bottom:.5rem;">
-        Coached by<br><span style="color:var(--lime)">the best.</span>
-      </h2>
-      <p class="reveal" style="font-size:.9rem;color:var(--text-dim);max-width:36ch;margin-bottom:0;">Every trainer is certified, battle-tested, and obsessed with your progress.</p>
-      <div class="trainers-grid">
-        <div class="trainer-card reveal">
-          <div class="trainer-avatar">MK</div>
-          <div>
-            <div class="trainer-name">Marcus Kane</div>
-            <div class="trainer-spec">Strength &amp; Powerlifting</div>
-            <div class="trainer-bio">Former national-level powerlifter. 12 years coaching athletes from beginner to competition stage.</div>
-          </div>
-        </div>
-        <div class="trainer-card reveal">
-          <div class="trainer-avatar">SL</div>
-          <div>
-            <div class="trainer-name">Sofia Lenz</div>
-            <div class="trainer-spec">HIIT &amp; Conditioning</div>
-            <div class="trainer-bio">NASM-certified, ex-military fitness instructor. Specialises in metabolic conditioning and fat loss programming.</div>
-          </div>
-        </div>
-        <div class="trainer-card reveal">
-          <div class="trainer-avatar">DR</div>
-          <div>
-            <div class="trainer-name">Daniel Reyes</div>
-            <div class="trainer-spec">Boxing &amp; Combat</div>
-            <div class="trainer-bio">Pro boxing background, 8 years in fight training. Makes technical striking accessible to all fitness levels.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- S6: CONTACT -->
-    <section class="section" id="s6" data-img="5">
-      <p class="section-tag reveal">Get Started</p>
-      <h2 class="reveal" style="font-family:var(--serif);font-size:clamp(2rem,4vw,3rem);font-weight:900;text-transform:uppercase;line-height:1;color:#fff;margin-bottom:.5rem;">
-        Ready to<br><span style="color:var(--lime)">forge?</span>
-      </h2>
-      <p class="reveal" style="font-size:.9rem;color:var(--text-dim);max-width:36ch;margin-bottom:0;">Drop us a message. Our team will reach out within 24 hours.</p>
-      <form id="contact-form" class="contact-form" novalidate>
-        <div class="cf-row">
-          <div class="cf-field reveal">
-            <label for="cf-name">Full Name</label>
-            <input type="text" id="cf-name" placeholder="Your name" autocomplete="name">
-            <span class="cf-err" id="e-name">Name is required</span>
-          </div>
-          <div class="cf-field reveal">
-            <label for="cf-email">Email</label>
-            <input type="email" id="cf-email" placeholder="you@email.com" autocomplete="email">
-            <span class="cf-err" id="e-email">Valid email required</span>
-          </div>
-        </div>
-        <div class="cf-field reveal">
-          <label for="cf-goal">Your Goal</label>
-          <select id="cf-goal">
-            <option value="">Select a goal</option>
-            <option value="strength">Build Strength</option>
-            <option value="weightloss">Lose Weight</option>
-            <option value="conditioning">Improve Conditioning</option>
-            <option value="boxing">Learn Boxing</option>
-            <option value="general">General Fitness</option>
-          </select>
-          <span class="cf-err" id="e-goal">Please select a goal</span>
-        </div>
-        <div class="cf-field reveal">
-          <label for="cf-msg">Message</label>
-          <textarea id="cf-msg" rows="4" placeholder="Tell us where you're starting from..."></textarea>
-        </div>
-        <button type="submit" class="btn-submit mag-btn reveal">Send Message</button>
-      </form>
-      <div class="contact-success" id="contact-success" role="alert" aria-live="polite">
-        <h4>Message Received ✓</h4>
-        <p>We'll be in touch within 24 hours. Get ready to train hard.</p>
-      </div>
-    </section>
-
-    <!-- FOOTER (inside right panel so it scrolls with content) -->
-    <footer id="footer">
-      <span class="footer-logo">Forge Athletic</span>
-      <span class="footer-copy">&copy; 2026 FORGE Athletic. All rights reserved.</span>
-    </footer>
-
-  </div><!-- /right-panel -->
-</div><!-- /layout -->
-
-<!-- ======================================================
-     JAVASCRIPT
-====================================================== -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
 <script>
-(function () {
-  'use strict';
+(function(){
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer  = window.matchMedia('(pointer: fine)').matches;
 
-  /* ── helpers ── */
-  const lerp  = (a, b, t) => a + (b - a) * t;
-  const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
-  const $  = s => document.querySelector(s);
-  const $$ = s => [...document.querySelectorAll(s)];
+  gsap.registerPlugin(ScrollTrigger);
 
-  const PRM   = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isMob = () => window.innerWidth <= 900;
+  /* ---------- Lenis smooth scroll ---------- */
+  if(!reduceMotion && typeof Lenis !== 'undefined'){
+    const lenis = new Lenis({ lerp: 0.13, wheelMultiplier: 1.05 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
 
-  /* ── DOM ── */
-  const rightPanel = $('#right-panel');
-  const progBar    = $('#progress-bar');
-  const leftPanel  = $('#left-panel');
-  const panelImgs  = $$('.panel-img');
-  const sections   = $$('.section[data-img]');
-
-  /* =====================================================
-     SCROLL PROGRESS BAR
-     Tracks scroll position of the right panel (the
-     scrollable side), painted as a % of total range.
-  ===================================================== */
-  function updateProgress () {
-    const el   = isMob() ? document.documentElement : rightPanel;
-    const sTop = isMob() ? window.scrollY : el.scrollTop;
-    const sCli = isMob() ? window.innerHeight : el.clientHeight;
-    const sH   = isMob() ? document.body.scrollHeight : el.scrollHeight;
-    const pct  = sH > sCli ? (sTop / (sH - sCli)) * 100 : 0;
-    progBar.style.width = pct + '%';
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if(target){ e.preventDefault(); lenis.scrollTo(target, { offset: -64, duration: 1, easing: t => 1 - Math.pow(1 - t, 4) }); }
+      });
+    });
   }
 
-  rightPanel.addEventListener('scroll', updateProgress, { passive: true });
-  window.addEventListener('scroll', updateProgress, { passive: true });
+  /* ---------- pinned panel image swap ---------- */
+  const panels  = gsap.utils.toArray('.vp');
+  const ixCur   = document.getElementById('ixCur');
+  const capName = document.getElementById('capName');
+  const capMeta = document.getElementById('capMeta');
+  let current = 0, swapping = false;
 
-  /* =====================================================
-     IMAGE SWAP (IntersectionObserver on each section)
-     — fires when the right-panel section crosses 40%
-       into the right viewport area
-  ===================================================== */
-  let activeImg = 0;
+  function setPanel(i, name, meta){
+    // caption always updates, even mid-swap
+    ixCur.textContent = String(i + 1).padStart(2, '0');
+    gsap.fromTo([capName, capMeta], {yPercent: 60, opacity: 0}, {yPercent: 0, opacity: 1, duration: .4, ease: 'power3.out', overwrite: true});
+    capName.textContent = name;
+    capMeta.textContent = meta;
 
-  function swapImg (idx) {
-    if (idx === activeImg) return;
-    panelImgs[activeImg].classList.remove('active');
-    if (panelImgs[idx]) panelImgs[idx].classList.add('active');
-    activeImg = idx;
-  }
+    if(i === current) return;
+    const inc = panels[i];
+    const dir = i > current ? 1 : -1; // wipe from bottom scrolling down, from top scrolling up
+    current = i;
 
-  /* Use the right panel as the scroll root on desktop */
-  const ioRoot = isMob() ? null : rightPanel;
-
-  const imgObserver = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        swapImg(parseInt(e.target.dataset.img, 10));
+    panels.forEach((p, j) => gsap.set(p, {zIndex: j === i ? 2 : (p.style.zIndex ? 1 : 0)}));
+    gsap.set(inc, {zIndex: 3, clipPath: dir > 0 ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)'});
+    gsap.fromTo(inc.querySelector('img'), {scale: 1.22, yPercent: dir * 4}, {scale: 1, yPercent: 0, duration: .9, ease: 'power4.out', overwrite: true});
+    gsap.to(inc, {
+      clipPath: 'inset(0% 0% 0% 0%)',
+      duration: .6,
+      ease: 'power4.inOut',
+      overwrite: true,
+      onComplete(){
+        panels.forEach((p, j) => {
+          if(j !== current) gsap.set(p, {zIndex: 0, clipPath: 'inset(100% 0% 0% 0%)'});
+          else gsap.set(p, {zIndex: 2});
+        });
       }
     });
-  }, {
-    root: ioRoot,
-    threshold: 0.35
+  }
+
+  gsap.utils.toArray('.sec').forEach(sec => {
+    const i = +sec.dataset.panel;
+    ScrollTrigger.create({
+      trigger: sec,
+      start: 'top 55%',
+      end: 'bottom 55%',
+      onEnter:     () => setPanel(i, sec.dataset.name, sec.dataset.meta),
+      onEnterBack: () => setPanel(i, sec.dataset.name, sec.dataset.meta)
+    });
   });
 
-  sections.forEach(s => imgObserver.observe(s));
+  /* ---------- scroll progress bar on the divider ---------- */
+  gsap.to('#progressBar', {
+    scaleY: 1,
+    ease: 'none',
+    scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.4 }
+  });
 
-  /* =====================================================
-     PARALLAX ON LEFT PANEL IMAGE
-     Subtle vertical translate as the right panel scrolls.
-  ===================================================== */
-  if (!PRM && !isMob()) {
-    function updateParallax () {
-      const sTop = rightPanel.scrollTop;
-      const maxS = rightPanel.scrollHeight - rightPanel.clientHeight;
-      const pct  = maxS > 0 ? sTop / maxS : 0;
-      const drift = pct * 60; // max 60px vertical drift
-      panelImgs.forEach(img => {
-        if (img.classList.contains('active')) {
-          img.style.transform = `translateY(${-drift}px) scale(1.08)`;
-        }
+  /* ---------- line reveals ---------- */
+  if(!reduceMotion){
+    gsap.utils.toArray('.sec').forEach(sec => {
+      const lines = sec.querySelectorAll('.ln-in');
+      if(!lines.length) return;
+      gsap.from(lines, {
+        yPercent: 115,
+        duration: .85,
+        ease: 'power4.out',
+        stagger: .07,
+        scrollTrigger: { trigger: sec, start: 'top 70%', toggleActions: 'play none none reverse' }
       });
-    }
-
-    rightPanel.addEventListener('scroll', () => {
-      requestAnimationFrame(updateParallax);
-    }, { passive: true });
-  }
-
-  /* =====================================================
-     STAGGERED REVEAL (IntersectionObserver)
-  ===================================================== */
-  if (!PRM) {
-    const revealObserver = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (!e.isIntersecting) return;
-        const reveals = e.target.classList.contains('reveal')
-          ? [e.target]
-          : $$('.reveal', e.target);
-        reveals.forEach((el, i) => {
-          setTimeout(() => el.classList.add('in'), i * 90);
-        });
-        revealObserver.unobserve(e.target);
-      });
-    }, { root: ioRoot, threshold: 0.12 });
-
-    /* Observe each section so reveals fire as they scroll in */
-    sections.forEach(s => revealObserver.observe(s));
-  } else {
-    /* Reduced-motion: show everything immediately */
-    $$('.reveal').forEach(el => el.classList.add('in'));
-  }
-
-  /* =====================================================
-     ANIMATED COUNTERS
-  ===================================================== */
-  let countersDone = false;
-
-  function animateCounters () {
-    if (countersDone) return;
-    countersDone = true;
-
-    $$('.count').forEach(el => {
-      const target = parseInt(el.dataset.target, 10);
-      const duration = target > 1000 ? 1800 : 1200;
-      const start = performance.now();
-
-      function step (now) {
-        const elapsed = now - start;
-        const progress = clamp(elapsed / duration, 0, 1);
-        /* ease-out-expo */
-        const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-        el.textContent = Math.round(ease * target).toLocaleString();
-        if (progress < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    });
-  }
-
-  const statsSection = $('#s2');
-  const counterObserver = new IntersectionObserver(entries => {
-    if (entries[0].isIntersecting) {
-      animateCounters();
-      counterObserver.disconnect();
-    }
-  }, { root: ioRoot, threshold: 0.3 });
-  counterObserver.observe(statsSection);
-
-  /* =====================================================
-     GLITCH HEADLINE — fires once on load, then clears
-  ===================================================== */
-  const headline = $('#headline');
-  if (!PRM && headline) {
-    headline.classList.add('glitch');
-    headline.addEventListener('animationend', () => {
-      headline.classList.remove('glitch');
-    }, { once: true });
-  }
-
-  /* =====================================================
-     MAGNETIC BUTTONS (RAF lerp)
-  ===================================================== */
-  if (!PRM && !isMob()) {
-    const PULL     = 80;
-    const STRENGTH = 0.32;
-    const EASE_ON  = 0.15;
-    const EASE_OFF = 0.07;
-
-    const magnets = $$('.mag-btn').map(el => ({
-      el, tx: 0, ty: 0, cx: 0, cy: 0
-    }));
-
-    magnets.forEach(m => {
-      m.el.addEventListener('mousemove', e => {
-        const r    = m.el.getBoundingClientRect();
-        const dx   = e.clientX - (r.left + r.width  / 2);
-        const dy   = e.clientY - (r.top  + r.height / 2);
-        const dist = Math.hypot(dx, dy);
-        if (dist < PULL) {
-          const s = (PULL - dist) / PULL;
-          m.tx = dx * s * STRENGTH;
-          m.ty = dy * s * STRENGTH;
-        } else {
-          m.tx = 0; m.ty = 0;
-        }
-      }, { passive: true });
-      m.el.addEventListener('mouseleave', () => { m.tx = 0; m.ty = 0; });
-    });
-
-    (function magLoop () {
-      magnets.forEach(m => {
-        const ret = m.tx === 0 && m.ty === 0;
-        m.cx = lerp(m.cx, m.tx, ret ? EASE_OFF : EASE_ON);
-        m.cy = lerp(m.cy, m.ty, ret ? EASE_OFF : EASE_ON);
-        if (Math.abs(m.cx) > 0.05 || Math.abs(m.cy) > 0.05) {
-          m.el.style.transform = `translate(${m.cx}px,${m.cy}px)`;
-        } else if (ret) {
-          m.el.style.transform = '';
-          m.cx = 0; m.cy = 0;
-        }
-      });
-      requestAnimationFrame(magLoop);
-    })();
-  }
-
-  /* =====================================================
-     3D TILT CARDS
-  ===================================================== */
-  if (!PRM && !isMob()) {
-    $$('.tilt').forEach(card => {
-      card.addEventListener('mousemove', e => {
-        const r  = card.getBoundingClientRect();
-        const rx = ((e.clientY - r.top  - r.height / 2) / (r.height / 2)) * -6;
-        const ry = ((e.clientX - r.left - r.width  / 2) / (r.width  / 2)) *  6;
-        card.style.transform  = `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.02)`;
-        card.style.transition = 'transform .08s linear';
-        card.style.zIndex     = '5';
-      });
-      card.addEventListener('mouseleave', () => {
-        card.style.transform  = 'perspective(800px) rotateX(0) rotateY(0) scale(1)';
-        card.style.transition = 'transform .6s cubic-bezier(.25,.46,.45,.94)';
-        card.style.zIndex     = '';
+      // supporting content: hard rise
+      const rest = sec.querySelectorAll('.sec-body, .hero-sub, .spec, .plans, .cta-row, .hero-stats, .sec-link, .fine, .hours, .loc-addr');
+      gsap.from(rest, {
+        y: 34, opacity: 0,
+        duration: .7, ease: 'power3.out', stagger: .06,
+        scrollTrigger: { trigger: sec, start: 'top 62%', toggleActions: 'play none none reverse' }
       });
     });
   }
 
-  /* =====================================================
-     CONTACT FORM VALIDATION
-  ===================================================== */
-  const form = $('#contact-form');
-  if (form) {
-    const rules = [
-      { id: 'cf-name',  eid: 'e-name',  ok: v => v.trim().length > 1 },
-      { id: 'cf-email', eid: 'e-email', ok: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
-      { id: 'cf-goal',  eid: 'e-goal',  ok: v => v !== '' },
-    ];
-
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-      let valid = true;
-      rules.forEach(({ id, eid, ok }) => {
-        const inp  = $('#' + id);
-        const err  = $('#' + eid);
-        const pass = ok(inp.value);
-        inp.classList.toggle('err', !pass);
-        err.classList.toggle('show', !pass);
-        if (!pass) valid = false;
-      });
-      if (valid) {
-        form.style.display = 'none';
-        $('#contact-success').classList.add('show');
-      }
-    });
-
-    ['cf-name','cf-email','cf-goal','cf-msg'].forEach(id => {
-      const el = $('#' + id);
-      if (!el) return;
-      el.addEventListener('input', () => {
-        el.classList.remove('err');
-        const base = id.replace('cf-','');
-        const err  = $('#e-' + base);
-        if (err) err.classList.remove('show');
-      });
+  /* ---------- custom cursor ---------- */
+  if(finePointer && !reduceMotion){
+    const cursor = document.querySelector('.cursor');
+    const cx = gsap.quickTo(cursor, 'x', {duration: .12, ease: 'power3.out'});
+    const cy = gsap.quickTo(cursor, 'y', {duration: .12, ease: 'power3.out'});
+    window.addEventListener('mousemove', e => { cx(e.clientX); cy(e.clientY); });
+    document.querySelectorAll('[data-hover]').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('is-hover'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('is-hover'));
     });
   }
 
-  /* =====================================================
-     RIGHT-PANEL SCROLL (desktop: the right div scrolls,
-     not the whole page — set overflow-y on right panel)
-  ===================================================== */
-  function applyScrollMode () {
-    if (!isMob()) {
-      /* make right panel the scroller on desktop */
-      rightPanel.style.height      = `calc(100vh - var(--nav-h))`;
-      rightPanel.style.overflowY   = 'auto';
-      rightPanel.style.overflowX   = 'hidden';
-      document.body.style.overflow = 'hidden';
-    } else {
-      /* restore natural scroll on mobile */
-      rightPanel.style.height      = '';
-      rightPanel.style.overflowY   = '';
-      document.body.style.overflow = '';
-    }
+  /* ---------- magnetic buttons ---------- */
+  if(finePointer && !reduceMotion){
+    document.querySelectorAll('[data-magnetic]').forEach(el => {
+      const xTo = gsap.quickTo(el, 'x', {duration: .3, ease: 'power3.out'});
+      const yTo = gsap.quickTo(el, 'y', {duration: .3, ease: 'power3.out'});
+      el.addEventListener('mousemove', e => {
+        const r = el.getBoundingClientRect();
+        xTo((e.clientX - (r.left + r.width / 2)) * 0.32);
+        yTo((e.clientY - (r.top + r.height / 2)) * 0.32);
+      });
+      el.addEventListener('mouseleave', () => { xTo(0); yTo(0); });
+    });
   }
 
-  applyScrollMode();
-
-  let resizeTimer;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(applyScrollMode, 150);
-  }, { passive: true });
-
+  /* refresh triggers once images have sizes */
+  window.addEventListener('load', () => ScrollTrigger.refresh());
 })();
 </script>
 </body>
